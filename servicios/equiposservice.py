@@ -2,7 +2,7 @@
 
 from datasources.pgsql.models import Usuarios
 
-class EquipoService:
+class EquiposService:
     """
     """
     def __init__(self, repositorio, logger):
@@ -15,17 +15,15 @@ class EquipoService:
         """
         self.logger.debug("")
 
-        d_res =  self.repo.read_configuracion_equipos()
+        d_rsp =  self.repo.read_configuracion_equipos()
 
-        #self.logger.debug(f"d_res={d_res}")
-
-        if d_res.get('rsp','ERR') == 'OK':
+        if d_rsp.get('status_code',0) == 200:
             l_equipos = []
-            for conf in d_res['configuraciones']:
+            for conf in d_rsp['configuraciones']:
                 unit_id = conf.unit_id
                 uid = conf.uid
                 jconfig = conf.jconfig
                 l_equipos.append( {'unit':unit_id, 'uid': uid, 'jconfig': jconfig })
-            d_res = {'rsp':'OK', 'l_equipos': l_equipos }
+            d_rsp = {'status_code': 200, 'l_equipos': l_equipos }
 
-        return d_res
+        return d_rsp

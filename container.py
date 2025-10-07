@@ -6,8 +6,8 @@ from sqlalchemy.orm import sessionmaker
 
 from servicios.pingservice import PingService
 from servicios.usuarioservice import UsuarioService
-from servicios.equiposervice import EquipoService
-from servicios.dataservice import DataService
+from servicios.equiposservice import EquiposService
+from servicios.datosservice import DatosService
 
 from repositorios.repopgsql import RepoPgsql
 
@@ -22,10 +22,10 @@ class Container(containers.DeclarativeContainer):
     wiring_config = containers.WiringConfiguration(
         modules=["resources.pingresource",
                  "resources.helpresource",
-                 "resources.bkupusuarioresource",
-                 "resources.bkupequiporesource",
+                 "resources.listarusuariosresource",
+                 "resources.listarequiposresource",
                  "resources.usuarioresource",
-                 "resources.dataresource"
+                 "resources.datosresource"
                  ]
     )
     
@@ -55,8 +55,8 @@ class Container(containers.DeclarativeContainer):
     # Servicios
     ping_service = providers.Factory(PingService, repositorio=repo, logger=logger)
     usuario_service = providers.Factory(UsuarioService, repositorio=repo, logger=logger)
-    equipo_service = providers.Factory(EquipoService, repositorio=repo, logger=logger)
-    data_service = providers.Factory(DataService, repositorio=repo, logger=logger)
+    equipo_service = providers.Factory(EquiposService, repositorio=repo, logger=logger)
+    data_service = providers.Factory(DatosService, repositorio=repo, logger=logger)
 
     
 

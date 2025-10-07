@@ -23,17 +23,17 @@ class ApiBdPgsql:
         try:
             with self.session_factory() as session:
                 session.execute(text("SELECT 1"))
-                d_rsp = {'rsp':'OK',
+                d_rsp = {'status_code': 200,
                          'version': settings.API_VERSION,
                          "SQL_HOST": settings.PGSQL_HOST,
                          "SQL_PORT": settings.PGSQL_PORT }
         except Exception as e:
-            self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            self.logger.error(f"PgSQL {e}")
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
 
-    def read_usuarios(self):
+    def listar_usuarios(self):
         """
         Lee toda la tabla de usuarios y la devuelve tal cual.
         """
@@ -42,10 +42,14 @@ class ApiBdPgsql:
         try:
             with self.session_factory() as session:
                 usuarios = session.query(Usuarios).all()
-                d_rsp = {'rsp':'OK', 'usuarios': usuarios}
+                if len(usuarios) == 0:
+                    d_rsp = {'status_code': 204, 'usuarios': usuarios}
+                else:
+                    d_rsp = {'status_code': 200, 'usuarios': usuarios}
+
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
  
@@ -58,10 +62,14 @@ class ApiBdPgsql:
         try:
             with self.session_factory() as session:
                 configuraciones = session.query(Configuraciones).all()
-                d_rsp = {'rsp':'OK', 'configuraciones': configuraciones }
+                if len(configuraciones) == 0:
+                    d_rsp = {'status_code': 204, 'configuraciones': configuraciones }
+                else:
+                    d_rsp = {'status_code': 200, 'configuraciones': configuraciones }
+
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
 
@@ -74,11 +82,14 @@ class ApiBdPgsql:
         try:
             with self.session_factory() as session:
                 usuario = session.query(Usuarios).filter(Usuarios.user_id == user).first()
-                d_rsp = {'rsp':'OK', 'usuario': usuario}
+                if usuario is None:            
+                    d_rsp = {'status_code': 204, 'usuario': usuario}
+                else:
+                    d_rsp = {'status_code': 200, 'usuario': usuario}
 
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
 
@@ -92,11 +103,11 @@ class ApiBdPgsql:
                 new_user = Usuarios(user_id=user_id, label=label)
                 _ = session.add(new_user)
                 session.commit()
-                d_rsp = {'rsp':'OK', 'user_id': user_id}
+                d_rsp = {'status_code': 200, 'user_id': user_id}
 
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
 
@@ -109,11 +120,11 @@ class ApiBdPgsql:
             with self.session_factory() as session:
                 session.query(Usuarios).filter(Usuarios.user_id == user_id).delete(synchronize_session=False)
                 session.commit()
-                d_rsp = {'rsp':'OK'}
+                d_rsp = {'status_code': 200}
 
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
 
@@ -125,12 +136,15 @@ class ApiBdPgsql:
         # Leo un chunk de datos desde el ultimo enviado
         try:
             with self.session_factory() as session:
-                chunk_data = session.query(Online).filter(Online.id > data_ptr).limit(settings.MAX_CHUNK_SIZE)
-                d_rsp = { 'rsp': 'OK', 'chunk_data': chunk_data}        
+                chunk_data = session.query(Online).filter(Online.id > data_ptr).limit(settings.MAX_CHUNK_SIZE).all()
+                if len(chunk_data) == 0:
+                    d_rsp = { 'status_code': 204, 'chunk_data': chunk_data}
+                else:
+                    d_rsp = { 'status_code': 200, 'chunk_data': chunk_data}        
 
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
     
@@ -138,17 +152,17 @@ class ApiBdPgsql:
         """
         """
         self.logger.debug("")    
-
+        
         try:
             with self.session_factory() as session:
                 user = session.query(Usuarios).filter(Usuarios.user_id == user_id).first()
                 user.data_ptr = data_ptr
                 session.commit()
-                d_rsp = { 'rsp': 'OK'}
+                d_rsp = { 'status_code': 200}
 
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
     

@@ -23,4 +23,4 @@ class HelpResource(Resource):
             'GET /apidatos/datos?user=USER':'Pide un chunk de datos.',
         }
         
-        return {'rsp': 'OK', 'd_options': d_options} , 200
+        return {'d_options': d_options} , 200

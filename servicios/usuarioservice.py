@@ -12,25 +12,25 @@ class UsuarioService:
         self.repo = repositorio
         self.logger = logger
 
-    def read_usuarios(self):
+    def listar_usuarios(self):
         """
         Lee todos los usuarios de la BD
         """
         self.logger.debug("")
 
-        d_res =  self.repo.read_usuarios()
+        d_rsp =  self.repo.listar_usuarios()
 
-        if d_res.get('rsp','ERR') == 'OK':
+        if d_rsp.get('status_code',0) == 200:
             l_usuarios = []
-            for usuario in d_res['usuarios']:
+            for usuario in d_rsp['usuarios']:
                 user_id = usuario.user_id
                 fecha_ultimo_acceso = usuario.fecha_ultimo_acceso.strftime("%Y-%m-%d %H:%M:%S")
                 data_ptr = usuario.data_ptr
                 label = usuario.label
                 l_usuarios.append( {'user':user_id, 'date': fecha_ultimo_acceso, 'ptr': data_ptr, 'label':label })
-            d_res = {'rsp':'OK', 'l_usuarios': l_usuarios}
+            d_rsp = {'status_code':200, 'l_usuarios': l_usuarios}
 
-        return d_res
+        return d_rsp
 
     def read_user_configuration(self, user=None):
         """
@@ -38,18 +38,15 @@ class UsuarioService:
         self.logger.debug("")
     
         d_rsp =  self.repo.read_user_configuration(user)
-
-        if d_rsp.get('rsp','ERR') == 'OK':
+        
+        if d_rsp.get('status_code',0) == 200:
             usuario = d_rsp['usuario']
-            if usuario is not None:
-                user = usuario.user_id
-                fecha_acceso = usuario.fecha_ultimo_acceso.strftime("%Y-%m-%d %H:%M:%S")
-                data_ptr = usuario.data_ptr    
-                d = { 'user':user , 'fechaUltimoAcceso': fecha_acceso, 'data_ptr': data_ptr }
-            else:
-                d = { 'user': None, 'fechaUltimoAcceso': None, 'data_ptr': None }
-            d_rsp = { 'rsp':'OK', 'user': d }
-
+            fecha_acceso = usuario.fecha_ultimo_acceso.strftime("%Y-%m-%d %H:%M:%S")
+            data_ptr = usuario.data_ptr    
+            d = { 'user':user , 'fechaUltimoAcceso': fecha_acceso, 'data_ptr': data_ptr }
+            d_rsp = { 'status_code': 200, 'user': d }
+            
+        self.logger.debug(f"D_RSP:{d_rsp}")
         return d_rsp
     
     def create_new_user(self, label=None):

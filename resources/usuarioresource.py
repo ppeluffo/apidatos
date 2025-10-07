@@ -5,6 +5,7 @@ from dependency_injector.wiring import inject, Provide
 from container import Container
 from servicios.usuarioservice import UsuarioService
 
+
 class UsuarioResource(Resource):
 
     @inject
@@ -24,11 +25,13 @@ class UsuarioResource(Resource):
         user = args['user']
 
         d_rsp = self.usuario_service.read_user_configuration(user)
+        status_code = d_rsp.pop('status_code', 500)
 
-        if d_rsp.get('rsp','ERR') == 'OK':
-            return d_rsp,200
-        else:
-            return d_rsp, 200
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        return d_rsp, status_code
     
     def post(self):
         '''
@@ -42,11 +45,14 @@ class UsuarioResource(Resource):
         label = args['label']
 
         d_rsp = self.usuario_service.create_new_user(label)
+        status_code = d_rsp.pop('status_code', 500)
 
-        if d_rsp.get('rsp','ERR') == 'OK':
-            return d_rsp,200
-        else:
-            return d_rsp, 200
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        return d_rsp, status_code
+    
 
     def delete(self):
         """
@@ -59,9 +65,11 @@ class UsuarioResource(Resource):
         user_id = args['user']
 
         d_rsp = self.usuario_service.delete_user(user_id)
+        status_code = d_rsp.pop('status_code', 500)
 
-        if d_rsp.get('rsp','ERR') == 'OK':
-            return d_rsp,200
-        else:
-            return d_rsp, 200
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        return d_rsp, status_code
 

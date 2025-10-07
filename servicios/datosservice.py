@@ -1,10 +1,7 @@
 #!/home/pablo/Spymovil/python/proyectos/APICOMMS_2025/.venv/bin/python
 
 
-import random, string
-import datetime as dt
-
-class DataService:
+class DatosService:
     """
     """
     def __init__(self, repositorio, logger):
@@ -18,15 +15,17 @@ class DataService:
 
         # Determino el puntero del ultimo registro leido por el usuario
         d_rsp = self.repo.read_user_configuration(user_id)
-        if d_rsp.get('rsp','ERR') == 'OK':
-            data_ptr = d_rsp.get('data_ptr',0)
+
+        if d_rsp.get('status_code',0) == 200:
+            usuario = d_rsp['usuario']
+            data_ptr = usuario.data_ptr
         else:
             return d_rsp
-        
+
         # Tenemos el ultimo registro accedido por el usuario
         # Leo a partir de este
         d_rsp = self.repo.read_data_chunk(data_ptr)
-        if d_rsp.get('rsp','ERR') == 'OK':
+        if d_rsp.get('status_code',0) == 200:
 
             l_results = []
             chunk_data = d_rsp.get('chunk_data',[])
@@ -42,8 +41,8 @@ class DataService:
             #
             # Actualizo el ultimo data_ptr
             d_rsp = self.repo.update_data_ptr(user_id, data_ptr )
-            if d_rsp.get('rsp','ERR') == 'OK':
-                d_rsp = {'rsp':'OK', 'l_datos':l_results}
+            if d_rsp.get('status_code',0) == 200:
+                d_rsp = {'status_code':200, 'l_datos':l_results}
 
         return d_rsp
     

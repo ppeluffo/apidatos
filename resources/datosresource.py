@@ -3,13 +3,13 @@
 from flask_restful import Resource, reqparse
 from dependency_injector.wiring import inject, Provide
 from container import Container
-from servicios.dataservice import DataService
+from servicios.datosservice import DatosService
 
 class DataResource(Resource):
 
     @inject
-    def __init__(self, service: DataService = Provide[Container.data_service], logger = Provide[Container.logger]):
-        self.data_service = service
+    def __init__(self, service: DatosService = Provide[Container.data_service], logger = Provide[Container.logger]):
+        self.datos_service = service
         self.logger = logger
         
     def get(self):
@@ -24,8 +24,13 @@ class DataResource(Resource):
         args=parser.parse_args()
         user_id = args['user']
         
-        d_rsp = self.data_service.read_data_chunk(user_id)
+        d_rsp = self.datos_service.read_data_chunk(user_id)
+        status_code = d_rsp.pop('status_code', 500)
 
-        return d_rsp,200
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        return d_rsp, status_code
 
 

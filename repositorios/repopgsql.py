@@ -15,11 +15,11 @@ class RepoPgsql:
         self.logger.debug("")
         return self.datasource.ping()
         
-    def read_usuarios(self):
+    def listar_usuarios(self):
         """
         """
         self.logger.debug("")
-        return self.datasource.read_usuarios()
+        return self.datasource.listar_usuarios()
     
     def read_configuracion_equipos(self):
         """

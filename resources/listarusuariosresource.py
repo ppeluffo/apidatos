@@ -5,7 +5,7 @@ from dependency_injector.wiring import inject, Provide
 from container import Container
 from servicios.usuarioservice import UsuarioService
 
-class BkupUsuarioResource(Resource):
+class ListarUsuariosResource(Resource):
 
     @inject
     def __init__(self, service: UsuarioService = Provide[Container.usuario_service], logger = Provide[Container.logger]):
@@ -20,8 +20,13 @@ class BkupUsuarioResource(Resource):
         """
         self.logger.debug(f"")
 
-        d_res = self.usuario_service.read_usuarios()
-        
-        return d_res, 200
+        d_rsp = self.usuario_service.listar_usuarios()
+        status_code = d_rsp.pop('status_code', 500)
+
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        return d_rsp, status_code
 
 

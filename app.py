@@ -9,10 +9,11 @@ from config import settings
 
 from resources import helpresource
 from resources import pingresource
-from resources import bkupusuarioresource
-from resources import bkupequiporesource
+
+from resources import listarusuariosresource
+from resources import listarequiposresource
 from resources import usuarioresource
-from resources import dataresource
+from resources import datosresource
 
 from container import Container
 
@@ -36,10 +37,11 @@ def create_app(gunicorn: bool = False):
 
     api.add_resource( pingresource.PingResource, '/apidatos/ping')
     api.add_resource( helpresource.HelpResource, '/apidatos/help')
-    api.add_resource( bkupusuarioresource.BkupUsuarioResource, '/apidatos/bkupusuarios')
-    api.add_resource( bkupequiporesource.BkupEquipoResource, '/apidatos/bkupequipos')
     api.add_resource( usuarioresource.UsuarioResource, '/apidatos/usuarios')
-    api.add_resource( dataresource.DataResource, '/apidatos/datos')
+    api.add_resource( listarusuariosresource.ListarUsuariosResource, '/apidatos/config/usuarios')
+    api.add_resource( listarequiposresource.ListarEquiposResource, '/apidatos/config/equipos')
+    api.add_resource( datosresource.DataResource, '/apidatos/datos')
+
 
     return app
 
