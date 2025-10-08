@@ -6,19 +6,21 @@ API REST para acceder a los servicios de REDIS del servidor de comunicaciones
 
 import logging
 from config import settings
-
-from resources import helpresource
-from resources import pingresource
-
-from resources import listarusuariosresource
-from resources import listarequiposresource
-from resources import usuarioresource
-from resources import datosresource
-
-from container import Container
-
 from flask import Flask
 from flask_restful import Api
+
+
+from resources import help_resource
+from resources import ping_resource
+
+from resources import usuarios_resource
+from resources import listarusuarios_resource
+from resources import listarunidades_resource
+from resources import uid2id_resource
+from resources import config_resource
+from resources import datos_resource
+
+from container import Container
 
 from utilidades.login_config import configure_logger
 
@@ -34,14 +36,14 @@ def create_app(gunicorn: bool = False):
     container.init_resources()
     container.wire(modules=[__name__])
 
-
-    api.add_resource( pingresource.PingResource, '/apidatos/ping')
-    api.add_resource( helpresource.HelpResource, '/apidatos/help')
-    api.add_resource( usuarioresource.UsuarioResource, '/apidatos/usuarios')
-    api.add_resource( listarusuariosresource.ListarUsuariosResource, '/apidatos/config/usuarios')
-    api.add_resource( listarequiposresource.ListarEquiposResource, '/apidatos/config/equipos')
-    api.add_resource( datosresource.DataResource, '/apidatos/datos')
-
+    api.add_resource( ping_resource.PingResource, '/apidatos/ping')
+    api.add_resource( help_resource.HelpResource, '/apidatos/help')
+    api.add_resource( usuarios_resource.UsuarioResource, '/apidatos/usuarios')
+    api.add_resource( listarusuarios_resource.ListarUsuariosResource, '/apidatos/listarusuarios')
+    api.add_resource( listarunidades_resource.ListarUnidadesResource, '/apidatos/listarunidades')
+    api.add_resource( uid2id_resource.Uid2idResource, '/apidatos/uid2id')
+    api.add_resource( config_resource.ConfigResource, '/apidatos/config')
+    api.add_resource( datos_resource.DatosResource, '/apidatos/datos')
 
     return app
 

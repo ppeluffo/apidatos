@@ -3,19 +3,24 @@
 from flask_restful import Resource, reqparse
 from dependency_injector.wiring import inject, Provide
 from container import Container
-from servicios.usuarioservice import UsuarioService
+from servicios.usuarios_service import UsuariosService
 
 
 class UsuarioResource(Resource):
+    """
+    Los usuarios son los que pueden leer los datos de la BD.
+    Son solo para poder tener un control de cuanto han bajado de la bd y entonces
+    poder tenerla en tamaño optimo
+    """
 
     @inject
-    def __init__(self, service: UsuarioService = Provide[Container.usuario_service], logger = Provide[Container.logger]):
-        self.usuario_service = service
+    def __init__(self, service: UsuariosService = Provide[Container.usuarios_service], logger = Provide[Container.logger]):
+        self.usuarios_service = service
         self.logger = logger
         
     def get(self):
         '''
-        Retorna para un usuario dado los datos propios
+        Recibe un user id y devuelve los datos que tiene configurados en la BD.
         '''
         self.logger.debug("")
 
@@ -24,7 +29,7 @@ class UsuarioResource(Resource):
         args=parser.parse_args()
         user = args['user']
 
-        d_rsp = self.usuario_service.read_user_configuration(user)
+        d_rsp = self.usuarios_service.read_user_configuration(user)
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.
@@ -36,6 +41,7 @@ class UsuarioResource(Resource):
     def post(self):
         '''
         Creamos un usuario nuevo.
+        Recibe solo la label que se va a usar. El user id lo crea el sistema
         '''
         self.logger.debug("")
  
@@ -44,7 +50,7 @@ class UsuarioResource(Resource):
         args=parser.parse_args()
         label = args['label']
 
-        d_rsp = self.usuario_service.create_new_user(label)
+        d_rsp = self.usuarios_service.create_new_user(label)
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.
@@ -53,10 +59,11 @@ class UsuarioResource(Resource):
             d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
         return d_rsp, status_code
     
-
     def delete(self):
         """
+        Eliminamos un usuario de la BD.
         """
+
         self.logger.debug("")
  
         parser = reqparse.RequestParser()
@@ -64,7 +71,7 @@ class UsuarioResource(Resource):
         args=parser.parse_args()
         user_id = args['user']
 
-        d_rsp = self.usuario_service.delete_user(user_id)
+        d_rsp = self.usuarios_service.delete_user(user_id)
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.

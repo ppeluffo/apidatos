@@ -3,9 +3,9 @@
 
 import random, string
 import datetime as dt
-from datasources.pgsql.models import Usuarios
+from datasources.pqsql.models import Usuarios
 
-class UsuarioService:
+class UsuariosService:
     """
     """
     def __init__(self, repositorio, logger):

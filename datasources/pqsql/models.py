@@ -1,6 +1,7 @@
 #!/home/pablo/Spymovil/python/proyectos/API_SPYAPP/.venv/bin/python3
 
 from sqlalchemy import Column, Integer, String, DateTime, JSON, Double
+from sqlalchemy.dialects.postgresql import JSONB
 from datetime import datetime
 import pytz # For creating timezone-aware datetime objects
 from sqlalchemy.ext.declarative import declarative_base
@@ -38,7 +39,7 @@ class Configuraciones(Base_local):
     pk = Column( Integer(), primary_key=True, autoincrement=True)
     unit_id = Column(String(20), nullable=True, default='NONE')
     uid = Column(String(50), nullable=True, default='')
-    jconfig = Column( JSON())
+    jconfig = Column( JSON() )
 
     def __init__(self, unit_id, uid='', jconfig=''):
         self.unit_id = unit_id
@@ -72,4 +73,23 @@ class Usuarios(Base_local):
     def __str__(self):
         return self.user_id
         #return f'Usuario({self.user_id}, {self.fecha_ultimo_acceso}, {self.data_ptr}, {self.label})'
+
+class RecoverId(Base_local):
+
+    __tablename__ = 'recoverid'
+
+    uid = Column(String(50), primary_key=True, nullable=False)
+    id = Column(String(30), nullable=False)
+ 
+    def __init__(self, uid, id):
+        self.uid = uid
+        self.id = id
+
+    def __repr__(self):
+        return f'RecoverId({self.uid}, {self.id})'
+
+    def __str__(self):
+        return self.uid
+        #return f'Usuario({self.user_id}, {self.fecha_ultimo_acceso}, {self.data_ptr}, {self.label})'
+
 

@@ -18,9 +18,9 @@ class HelpResource(Resource):
         d_options = {
             'GET /apidatos/ping':'Prueba las respuesta y conexión a Pgsql',
             'POST /apidatos/usuarios':'Crea un nuevo usuario y retorna su id',
-            'GET /apidatos/usuarios?user=USER':'Devuelve los datos del usuario',
-            'DELETE /apidatos/usuarios?user=USER':'Borra el usuario',
-            'GET /apidatos/datos?user=USER':'Pide un chunk de datos.',
+            'GET /apidatos/usuarios?user=USERID':'Devuelve los datos del usuario',
+            'DELETE /apidatos/usuarios?user=USERID':'Borra el usuario',
+            
         }
         
         return {'d_options': d_options} , 200

@@ -3,13 +3,13 @@
 from flask_restful import Resource, reqparse
 from dependency_injector.wiring import inject, Provide
 from container import Container
-from servicios.equiposservice import EquiposService
+from servicios.unidades_service import UnidadesService
 
-class ListarEquiposResource(Resource):
+class ListarUnidadesResource(Resource):
 
     @inject
-    def __init__(self, service: EquiposService = Provide[Container.equipo_service], logger = Provide[Container.logger]):
-        self.equipo_service = service
+    def __init__(self, service: UnidadesService = Provide[Container.unidades_service], logger = Provide[Container.logger]):
+        self.unidades_service = service
         self.logger = logger
         
     def get(self):
@@ -20,7 +20,7 @@ class ListarEquiposResource(Resource):
         """
         self.logger.debug(f"")
 
-        d_rsp = self.equipo_service.read_configuracion_equipos()
+        d_rsp = self.unidades_service.listar_configuracion_equipos()
         status_code = d_rsp.pop('status_code', 500)
     
         # No mando detalles de los errores en respuestas x seguridad.
@@ -29,5 +29,4 @@ class ListarEquiposResource(Resource):
             d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
         return d_rsp, status_code
     
-
 

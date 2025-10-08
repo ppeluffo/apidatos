@@ -3,12 +3,12 @@
 from flask_restful import Resource, reqparse
 from dependency_injector.wiring import inject, Provide
 from container import Container
-from servicios.datosservice import DatosService
+from servicios.datos_service import DatosService
 
-class DataResource(Resource):
+class DatosResource(Resource):
 
     @inject
-    def __init__(self, service: DatosService = Provide[Container.data_service], logger = Provide[Container.logger]):
+    def __init__(self, service: DatosService = Provide[Container.datos_service], logger = Provide[Container.logger]):
         self.datos_service = service
         self.logger = logger
         

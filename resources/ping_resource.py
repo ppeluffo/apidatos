@@ -3,7 +3,7 @@
 from flask_restful import Resource, reqparse
 from dependency_injector.wiring import inject, Provide
 from container import Container
-from servicios.pingservice import PingService
+from servicios.ping_service import PingService
 
 class PingResource(Resource):
 

@@ -4,14 +4,16 @@ from dependency_injector import containers, providers
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from servicios.pingservice import PingService
-from servicios.usuarioservice import UsuarioService
-from servicios.equiposservice import EquiposService
-from servicios.datosservice import DatosService
+from servicios.ping_service import PingService
+from servicios.usuarios_service import UsuariosService
+from servicios.unidades_service import UnidadesService
+from servicios.uid2id_service import Uid2idService
+from servicios.config_service import ConfigService
+from servicios.datos_service import DatosService
 
-from repositorios.repopgsql import RepoPgsql
+from repositorios.repodatos import RepoDatos
 
-from datasources.pgsql.bdapi import ApiBdPgsql
+from datasources.pqsql.apibdpgsql import ApiBdPgsql
 
 from utilidades.login_config import configure_logger
 
@@ -20,12 +22,15 @@ from config import settings
 class Container(containers.DeclarativeContainer):
     
     wiring_config = containers.WiringConfiguration(
-        modules=["resources.pingresource",
-                 "resources.helpresource",
-                 "resources.listarusuariosresource",
-                 "resources.listarequiposresource",
-                 "resources.usuarioresource",
-                 "resources.datosresource"
+        modules=["resources.ping_resource",
+                 "resources.help_resource",
+                 "resources.usuarios_resource",
+                 "resources.listarusuarios_resource",
+                 "resources.listarunidades_resource",
+                 "resources.uid2id_resource",
+                 "resources.config_resource",
+                 "resources.datos_resource",
+
                  ]
     )
     
@@ -50,14 +55,16 @@ class Container(containers.DeclarativeContainer):
     ds_pgsql = providers.Factory( ApiBdPgsql, session_factory = session_pgsql, logger=logger )
     
     # Repositorios
-    repo = providers.Factory(RepoPgsql,datasource=ds_pgsql, logger=logger)
+    repo = providers.Factory(RepoDatos,datasource=ds_pgsql, logger=logger)
     
     # Servicios
     ping_service = providers.Factory(PingService, repositorio=repo, logger=logger)
-    usuario_service = providers.Factory(UsuarioService, repositorio=repo, logger=logger)
-    equipo_service = providers.Factory(EquiposService, repositorio=repo, logger=logger)
-    data_service = providers.Factory(DatosService, repositorio=repo, logger=logger)
+    usuarios_service = providers.Factory(UsuariosService, repositorio=repo, logger=logger)
+    unidades_service = providers.Factory(UnidadesService, repositorio=repo, logger=logger)
+    uid2id_service = providers.Factory(Uid2idService, repositorio=repo, logger=logger)
+    config_service = providers.Factory(ConfigService, repositorio=repo, logger=logger)
+    datos_service = providers.Factory(DatosService, repositorio=repo, logger=logger)
 
-    
+
 
 

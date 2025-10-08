@@ -3,13 +3,18 @@
 from flask_restful import Resource, reqparse
 from dependency_injector.wiring import inject, Provide
 from container import Container
-from servicios.usuarioservice import UsuarioService
+from servicios.usuarios_service import UsuariosService
 
 class ListarUsuariosResource(Resource):
+    """
+    Los usuarios son los que pueden leer los datos de la BD.
+    Son solo para poder tener un control de cuanto han bajado de la bd y entonces
+    poder tenerla en tamaño optimo
+    """
 
     @inject
-    def __init__(self, service: UsuarioService = Provide[Container.usuario_service], logger = Provide[Container.logger]):
-        self.usuario_service = service
+    def __init__(self, service: UsuariosService = Provide[Container.usuarios_service], logger = Provide[Container.logger]):
+        self.usuarios_service = service
         self.logger = logger
         
     def get(self):
@@ -18,9 +23,9 @@ class ListarUsuariosResource(Resource):
         Implementa el acceso a todos los datos de usuarios.
         Es con el fin de manejar el respaldo de estos.
         """
-        self.logger.debug(f"")
+        self.logger.debug("")
 
-        d_rsp = self.usuario_service.listar_usuarios()
+        d_rsp = self.usuarios_service.listar_usuarios()
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.
