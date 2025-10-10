@@ -30,12 +30,13 @@ class Container(containers.DeclarativeContainer):
                  "resources.uid2id_resource",
                  "resources.config_resource",
                  "resources.datos_resource",
+                 "resources.insertdatosbulk_resource",
 
                  ]
     )
     
     # Logger (singleton compartido)
-    logger = providers.Singleton(configure_logger, name="api-redis")
+    logger = providers.Singleton(configure_logger, name="api-datos")
 
     # Engine y session factory BDLOCAL
     engine_pgsql = providers.Singleton(

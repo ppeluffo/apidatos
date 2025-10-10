@@ -1,13 +1,38 @@
-#!/home/pablo/Spymovil/python/proyectos/API_SPYAPP/.venv/bin/python3
+#!/home/pablo/Spymovil/python/proyectos/APICOMMS_2025/.venv/bin/python3
 
 from sqlalchemy import Column, Integer, String, DateTime, JSON, Double
 from sqlalchemy.dialects.postgresql import JSONB
 from datetime import datetime
+from sqlalchemy.orm import declarative_base
+
 import pytz # For creating timezone-aware datetime objects
-from sqlalchemy.ext.declarative import declarative_base
 
 Base_local = declarative_base()
 
+class Historica(Base_local):
+
+    __tablename__ = 'historica'
+
+    id = Column(Integer(), primary_key=True, autoincrement=True)
+    fechadata = Column(DateTime(timezone=False), nullable=True, default=datetime.now())
+    fechasys = Column(DateTime(timezone=False), nullable=True, default=datetime.now())
+    equipo = Column(String(50), nullable=False, index=True)
+    tag = Column(String(50), nullable=True)
+    valor = Column(Double)
+
+    def __init__(self, fechadata, fechasys, equipo, tag, valor):
+        self.fechadata = fechadata
+        self.fechasys = fechasys
+        self.equipo = equipo
+        self.tag = tag
+        self.valor = valor
+
+    def __repr__(self):
+        return f'Datos({self.equipo}, {self.tag}, {self.fechadata}, {self.fechasys}, {self.valor})'
+
+    def __str__(self):
+        return f'Datos({self.equipo}, {self.tag}, {self.fechadata}, {self.fechasys}, {self.valor})'
+    
 class Online(Base_local):
 
     __tablename__ = 'online'

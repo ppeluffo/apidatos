@@ -29,7 +29,12 @@ class ConfigResource(Resource):
 
         d_rsp = self.config_service.get_configuracion_unidad(unit_id)
         status_code = d_rsp.pop('status_code', 500)
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
         return d_rsp, status_code
+    
           
     def post(self):
         """
@@ -48,5 +53,10 @@ class ConfigResource(Resource):
 
         d_rsp = self.config_service.set_configuracion_unidad(unit_id, d_config)
         status_code = d_rsp.pop('status_code', 500)
+        # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 502:
+            _ = d_rsp.pop('msg', '')
+            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
         return d_rsp, status_code
+    
     

@@ -3,7 +3,7 @@
 Todas las funciones de la API responde con un diccionario d_res
 El campo 'rsp' SIEMPRE ESTA PRESENTE y puede estar en 'OK' o en 'ERR'.
 """
-from .models import Usuarios, Configuraciones, Online, RecoverId
+from .models import Usuarios, Configuraciones, Online, RecoverId, Historica
 from sqlalchemy import text
 from sqlalchemy import cast
 from sqlalchemy.dialects.postgresql import JSONB
@@ -38,6 +38,42 @@ class ApiBdPgsql:
 
     ##########################################################################
     
+    def insertar_datos_bulk_historica(self, l_datos_bulk=None):
+        """
+        l_datos_bulk es una lista de tuplas (sfechadata, sfechasys, id, key, value)
+        """
+        self.logger.debug("")
+
+        try:
+            with self.session_factory() as session:
+                session.bulk_insert_mappings(Historica, l_datos_bulk)
+                session.commit()
+                d_rsp = { 'status_code': 200}        
+
+        except Exception as e:
+            self.logger.error(f"{e}")
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
+
+        return d_rsp 
+    
+    def insertar_datos_bulk_online(self, l_datos_bulk=None):
+        """
+        l_datos_bulk es una lista de tuplas (sfechadata, sfechasys, id, key, value)
+        """
+        self.logger.debug("")
+
+        try:
+            with self.session_factory() as session:
+                session.bulk_insert_mappings(Online, l_datos_bulk)
+                session.commit()
+                d_rsp = { 'status_code': 200}        
+
+        except Exception as e:
+            self.logger.error(f"{e}")
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
+
+        return d_rsp   
+               
     def read_data_chunk(self, data_ptr=None):
         """
         """

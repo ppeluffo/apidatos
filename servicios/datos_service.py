@@ -46,5 +46,14 @@ class DatosService:
 
         return d_rsp
     
+    def insertar_datos_bulk(self, l_datos_bulk=None):
+        """
+        """
+        self.logger.debug("")
+        
+        self.logger.info(f"Procesando bulk de {len(l_datos_bulk)} rcds.")
 
-    
+        d_rsp = self.repo.insertar_datos_bulk_historica(l_datos_bulk )
+        d_rsp = self.repo.insertar_datos_bulk_online(l_datos_bulk )
+        
+        return d_rsp

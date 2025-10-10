@@ -16,7 +16,19 @@ class RepoDatos:
         return self.datasource.ping()
 
     ##########################################################################
-    
+
+    def insertar_datos_bulk_online(self, l_datos_bulk=None):
+        """
+        """
+        self.logger.debug("")
+        return self.datasource.insertar_datos_bulk_online(l_datos_bulk)
+        
+    def insertar_datos_bulk_historica(self, l_datos_bulk=None):
+        """
+        """
+        self.logger.debug("")
+        return self.datasource.insertar_datos_bulk_historica(l_datos_bulk)
+            
     def read_data_chunk(self, data_ptr=None):
         """
         """
