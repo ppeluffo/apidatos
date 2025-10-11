@@ -20,6 +20,7 @@ from resources import uid2id_resource
 from resources import config_resource
 from resources import datos_resource
 from resources import insertdatosbulk_resource
+from resources import housekeeping_resource
 
 from container import Container
 
@@ -46,6 +47,7 @@ def create_app(gunicorn: bool = False):
     api.add_resource( config_resource.ConfigResource, '/apidatos/config')
     api.add_resource( datos_resource.DatosResource, '/apidatos/datos')
     api.add_resource( insertdatosbulk_resource.InsertDatosBulkResource, '/apidatos/insertdatosbulk')
+    api.add_resource( housekeeping_resource.HouseKeepingResource, '/apidatos/housekeeping')
 
     return app
 

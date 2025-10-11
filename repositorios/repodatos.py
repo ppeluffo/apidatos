@@ -41,6 +41,18 @@ class RepoDatos:
         self.logger.debug("")
         return self.datasource.update_data_ptr(user_id, data_ptr )
 
+    def leer_data_ptr_usuarios_activos(self, days_back=None):
+        """
+        """
+        self.logger.debug("")
+        return self.datasource.leer_data_ptr_usuarios_activos(days_back)
+    
+    def achicar_tb_online(self, min_ptr=None):
+        """
+        """
+        self.logger.debug("")
+        return self.datasource.achicar_tb_online(min_ptr)
+    
     ##########################################################################
 
     def get_configuracion_unidad(self, unit_id=None):

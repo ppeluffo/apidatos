@@ -10,6 +10,7 @@ from servicios.unidades_service import UnidadesService
 from servicios.uid2id_service import Uid2idService
 from servicios.config_service import ConfigService
 from servicios.datos_service import DatosService
+from servicios.housekeeping_service import HouseKeepingService
 
 from repositorios.repodatos import RepoDatos
 
@@ -31,6 +32,7 @@ class Container(containers.DeclarativeContainer):
                  "resources.config_resource",
                  "resources.datos_resource",
                  "resources.insertdatosbulk_resource",
+                 "resources.housekeeping_resource",
 
                  ]
     )
@@ -65,6 +67,7 @@ class Container(containers.DeclarativeContainer):
     uid2id_service = providers.Factory(Uid2idService, repositorio=repo, logger=logger)
     config_service = providers.Factory(ConfigService, repositorio=repo, logger=logger)
     datos_service = providers.Factory(DatosService, repositorio=repo, logger=logger)
+    housekeeping_service = providers.Factory(HouseKeepingService, repositorio=repo, logger=logger)
 
 
 

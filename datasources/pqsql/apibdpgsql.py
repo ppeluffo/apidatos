@@ -7,6 +7,7 @@ from .models import Usuarios, Configuraciones, Online, RecoverId, Historica
 from sqlalchemy import text
 from sqlalchemy import cast
 from sqlalchemy.dialects.postgresql import JSONB
+from datetime import datetime, timedelta
 
 from config import settings
 
@@ -38,6 +39,46 @@ class ApiBdPgsql:
 
     ##########################################################################
     
+    def achicar_tb_online(self, min_ptr=None):
+        """
+        Acorta la tabla online para que queden registros a partir de min_ptr
+        """
+        self.logger.debug("")
+
+        try:
+            with self.session_factory() as session:
+                session.query(Online).filter(Online.id < min_ptr).delete(synchronize_session=False)
+                session.commit()
+                d_rsp = {'status_code': 200}        
+
+        except Exception as e:
+            self.logger.error(f"{e}")
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
+
+        return d_rsp
+            
+    def leer_data_ptr_usuarios_activos(self, days_back=None):
+        """
+        Lee los usuarios cuya fecha_ultimo_acceso es mayor a now()-days_back.
+        """
+        self.logger.debug("")
+
+        target_date = datetime.now() - timedelta(hours=48)
+
+        try:
+            with self.session_factory() as session:
+                data = session.query(Usuarios.data_ptr).filter(Usuarios.fecha_ultimo_acceso > target_date).all()
+                if len(data) == 0:
+                    d_rsp = { 'status_code': 204, 'data': data }
+                else:
+                    d_rsp = { 'status_code': 200, 'data': data}        
+
+        except Exception as e:
+            self.logger.error(f"{e}")
+            d_rsp = {'status_code': 502,  'msg':f"{e}" }
+
+        return d_rsp
+
     def insertar_datos_bulk_historica(self, l_datos_bulk=None):
         """
         l_datos_bulk es una lista de tuplas (sfechadata, sfechasys, id, key, value)

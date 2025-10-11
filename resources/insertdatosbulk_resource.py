@@ -49,7 +49,7 @@ class InsertDatosBulkResource(Resource):
         
         end = time.time()
         elapsed_time = (end - start) * 1000
-        self.logger.info(f"Elapsed time: {elapsed_time:.2f} msecs.")
+        self.logger.info(f"Procesando {len(l_datos_bulk)} rcds. en {elapsed_time:.2f} msecs.")
         return d_rsp, status_code
 
 
