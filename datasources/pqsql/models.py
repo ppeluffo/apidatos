@@ -62,7 +62,7 @@ class Configuraciones(Base_local):
     __tablename__ = 'configuraciones'
 
     pk = Column( Integer(), primary_key=True, autoincrement=True)
-    unit_id = Column(String(20), nullable=True, default='NONE')
+    unit_id = Column(String(20), unique=True, nullable=True, default='NONE')
     uid = Column(String(50), nullable=True, default='')
     jconfig = Column( JSON() )
 

@@ -30,10 +30,16 @@ class Uid2idResource(Resource):
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
-        return d_rsp, status_code
+        if status_code == 200:
+            uid = d_rsp.get('uid','')
+            id = d_rsp.get('id','')
+            d_rsp = {'uid':uid, 'id':id}
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = {}
+    
+        return d_rsp, status_code 
        
     def put(self):
         """
@@ -53,10 +59,15 @@ class Uid2idResource(Resource):
         status_code = d_rsp.pop('status_code', 500)
         
         # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
-        return d_rsp, status_code
+        if status_code == 200:
+            d_rsp = {}
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = {}
     
+        return d_rsp, status_code 
+    
+
 
  

@@ -62,12 +62,12 @@ class RepoDatos:
         
         return self.datasource.get_configuracion_unidad(unit_id)
 
-    def set_configuracion_unidad(self, unit_id=None, jd_config=None):
+    def set_configuracion_unidad(self, unit_id=None, d_config=None):
         """
         """
         self.logger.debug("")
         
-        return self.datasource.set_configuracion_unidad(unit_id, jd_config)
+        return self.datasource.set_configuracion_unidad(unit_id, d_config)
 
     ##########################################################################
 

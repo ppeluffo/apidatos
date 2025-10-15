@@ -28,14 +28,19 @@ class ConfigResource(Resource):
         unit_id = args['unit']
 
         d_rsp = self.config_service.get_configuracion_unidad(unit_id)
-        status_code = d_rsp.pop('status_code', 500)
+        status_code = d_rsp.get('status_code', 0)
+        
         # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
-        return d_rsp, status_code
+        if status_code == 200:
+            jconfig = d_rsp.get('jconfig',{})
+            d_rsp = jconfig
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = { }
     
-          
+        return d_rsp, status_code  
+
     def post(self):
         """
         Crea/actualiza la configuracion de una unidad.
@@ -50,13 +55,19 @@ class ConfigResource(Resource):
         unit_id = args['unit']
         #
         d_config = request.get_json()
+        assert isinstance(d_config, dict)
 
         d_rsp = self.config_service.set_configuracion_unidad(unit_id, d_config)
-        status_code = d_rsp.pop('status_code', 500)
+        
+        status_code = d_rsp.get('status_code', 500)
         # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
-        return d_rsp, status_code
+        if status_code == 200:
+            d_rsp = { }
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = { }
+    
+        return d_rsp, status_code 
     
     

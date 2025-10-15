@@ -21,10 +21,12 @@ from resources import config_resource
 from resources import datos_resource
 from resources import insertdatosbulk_resource
 from resources import housekeeping_resource
+from resources import loglevel_resource
 
 from container import Container
 
 from utilidades.login_config import configure_logger
+
 
 def create_app(gunicorn: bool = False):
 
@@ -48,7 +50,8 @@ def create_app(gunicorn: bool = False):
     api.add_resource( datos_resource.DatosResource, '/apidatos/datos')
     api.add_resource( insertdatosbulk_resource.InsertDatosBulkResource, '/apidatos/insertdatosbulk')
     api.add_resource( housekeeping_resource.HouseKeepingResource, '/apidatos/housekeeping')
-
+    api.add_resource( loglevel_resource.LogLevelResource, '/apidatos/loglevel')
+    
     return app
 
 # Lineas para cuando corre en gurnicorn
@@ -64,4 +67,5 @@ if __name__ != '__main__':
 if __name__ == '__main__':
     app = create_app(gunicorn=False)
     app.run(host='0.0.0.0', port=5300, debug=True)
+
 

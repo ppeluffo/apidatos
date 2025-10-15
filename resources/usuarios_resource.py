@@ -30,12 +30,18 @@ class UsuarioResource(Resource):
         user = args['user']
 
         d_rsp = self.usuarios_service.read_user_configuration(user)
+        
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        if status_code == 200:
+            userdata = d_rsp.get('user',0) 
+            d_rsp = userdata
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = { }
+    
         return d_rsp, status_code
     
     def post(self):
@@ -53,10 +59,15 @@ class UsuarioResource(Resource):
         d_rsp = self.usuarios_service.create_new_user(label)
         status_code = d_rsp.pop('status_code', 500)
 
-        # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+         # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 200:
+            user_id = d_rsp.get('user_id',None) 
+            d_rsp = {'user_id':user_id }
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = { }
+    
         return d_rsp, status_code
     
     def delete(self):
@@ -74,9 +85,14 @@ class UsuarioResource(Resource):
         d_rsp = self.usuarios_service.delete_user(user_id)
         status_code = d_rsp.pop('status_code', 500)
 
-        # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+          # No mando detalles de los errores en respuestas x seguridad.
+        if status_code == 200:
+            d_rsp = {}
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = {}
+    
         return d_rsp, status_code
+
 

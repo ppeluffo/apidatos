@@ -28,9 +28,16 @@ class DatosResource(Resource):
         status_code = d_rsp.pop('status_code', 500)
 
         # No mando detalles de los errores en respuestas x seguridad.
-        if status_code == 502:
-            _ = d_rsp.pop('msg', '')
-            d_rsp['msg'] = "SERVICIO NO DISPONIBLE TEMPORALMENTE"
+        if status_code == 200:
+            l_datos = d_rsp.get('l_datos',[])
+            d_rsp = l_datos
+        elif status_code == 502:
+            d_rsp = {'msg':"SERVICIO NO DISPONIBLE TEMPORALMENTE"}
+        else:
+            d_rsp = { }
+    
         return d_rsp, status_code
+
+
 
 

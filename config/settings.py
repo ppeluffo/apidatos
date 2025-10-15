@@ -17,11 +17,6 @@ PGSQL_URL = f"postgresql+psycopg2://{PGSQL_USER}:{PGSQL_PASSWD}@{PGSQL_HOST}:{PG
 # DEBUG->INFO->ERROR
 LOG_LEVEL = os.environ.get('LOG_LEVEL','DEBUG')
 
-# API_TESTING
-API_TEST_HOST = "127.0.0.1"
-API_TEST_PORT = "5300"
-API_URL_BASE = f"http://{API_TEST_HOST}:{API_TEST_PORT}/apidatos/"
-
 # Maxima cantidad de lineas de datos leidas por operacion
 MAX_CHUNK_SIZE = os.environ.get('MAX_CHUNK_SIZE', 10)
 

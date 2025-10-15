@@ -7,9 +7,12 @@ from .models import Usuarios, Configuraciones, Online, RecoverId, Historica
 from sqlalchemy import text
 from sqlalchemy import cast
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import insert
+
 from datetime import datetime, timedelta
 
 from config import settings
+
 
 class ApiBdPgsql:
 
@@ -32,7 +35,7 @@ class ApiBdPgsql:
                          "SQL_HOST": settings.PGSQL_HOST,
                          "SQL_PORT": settings.PGSQL_PORT }
         except Exception as e:
-            self.logger.error(f"PgSQL {e}")
+            self.logger.error(f"PgSQL Error: {e}")
             d_rsp = {'status_code': 502,  'msg':f"{e}" }
 
         return d_rsp
@@ -157,7 +160,18 @@ class ApiBdPgsql:
     
     def get_configuracion_unidad(self, unit_id=None):
         """
-        Retorna la configuracion de la unidad 
+        Retorna la configuracion de la unidad tal cual se lee.
+        Retorna el campo jconfig de la base de datos.
+        JCONFIG_RAW=(
+            {'version': '1.1.0', 
+             'BASE': {'ALMLEVEL': '10', 'SAMPLES': '1', 'PWRS_HHMM1': '1530', 'PWRS_HHMM2': '1550', 'PWRS_MODO': '1', 'TDIAL': '900', 'TPOLL': ..
+             . (1784 characters truncated) ... LOT10': {'PRES': 0.0, 'TIME': '0000'}, 'SLOT11': {'PRES': 0.0, 'TIME': '0000'}}, 
+             'CONSIGNA': {'ENABLE': 'FALSE', 'DIURNA': '730', 'NOCTURNA': '2300'}
+             },)
+        La respuesta es una tupla por lo tanto el valor real es t[0]
+
+        SIEMPRE EL DATASOURCE DEVUELVE LO QUE OBTIENE DE LA BASE DE DATOS !!.
+        LO MODIFICA EL SERVICIO !!.
         """
         self.logger.debug("")
 
@@ -165,32 +179,44 @@ class ApiBdPgsql:
             with self.session_factory() as session:
                 jconfig_raw = session.query(Configuraciones.jconfig).filter(Configuraciones.unit_id == unit_id).first()
                 if jconfig_raw is None:
-                    d_rsp = {'status_code': 204, 'jconfig_raw': jconfig_raw }
+                    status_code = 204
                 else:
-                    d_rsp = {'status_code': 200, 'jconfig_raw': jconfig_raw }
+                    status_code = 200
+                d_rsp = {'status_code': status_code, 'jconfig_raw': jconfig_raw }
 
         except Exception as e:
             self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            d_rsp = { 'status_code': 400, 'msg': e}
 
         return d_rsp
 
-    def set_configuracion_unidad(self, unit_id=None, jd_config=None):
+    def set_configuracion_unidad(self, unit_id=None, d_config=None):
         """
-        Guarda (actualiza) el jdconfig de la unidad
+        Guarda (actualiza) el dconfig de la unidad
+       
+        Puede generar el error:
+        there is no unique or exclusion constraint matching the ON CONFLICT specification
+        que indica que la tabla no tiene una restriccion correcta.
+        Hay que dar el comando:
+        ALTER TABLE configuraciones
+        ADD CONSTRAINT configuraciones_unit_id_key UNIQUE (unit_id);
         """
         self.logger.debug("")
 
         try:
             with self.session_factory() as session:
-                recd = session.query(Configuraciones).filter(Configuraciones.unit_id == unit_id).first()
-                recd.jconfig = jd_config
+                stmt = insert(Configuraciones).values(unit_id=unit_id, jconfig=d_config)
+                stmt = stmt.on_conflict_do_update( 
+                                    index_elements=['unit_id'],        # campo que define el conflicto
+                                    set_={'jconfig': d_config}      # qué actualizar si ya existe
+                                    )
+                session.execute(stmt)
                 session.commit()
                 d_rsp = {'status_code': 200 }
 
         except Exception as e:
-            self.logger.error(f"{e}")
-            d_rsp = { 'rsp': 'ERR', 'msg': e}
+            self.logger.error(f" {str(e)}")
+            d_rsp = { 'status_code': 502, 'msg':e }
 
         return d_rsp
 
@@ -369,7 +395,7 @@ class ApiBdPgsql:
             with self.session_factory() as session:
                 usuario = session.query(Usuarios).filter(Usuarios.user_id == user).first()
                 if usuario is None:            
-                    d_rsp = {'status_code': 204, 'usuario': usuario}
+                    d_rsp = { 'status_code': 204 }
                 else:
                     d_rsp = {'status_code': 200, 'usuario': usuario}
 

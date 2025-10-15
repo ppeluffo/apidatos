@@ -1,5 +1,6 @@
 #!/home/pablo/Spymovil/python/proyectos/APICOMMS_2025/.venv/bin/python
 
+
 from dependency_injector import containers, providers
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -11,6 +12,7 @@ from servicios.uid2id_service import Uid2idService
 from servicios.config_service import ConfigService
 from servicios.datos_service import DatosService
 from servicios.housekeeping_service import HouseKeepingService
+from servicios.loglevel_service import LogLevelService
 
 from repositorios.repodatos import RepoDatos
 
@@ -33,6 +35,7 @@ class Container(containers.DeclarativeContainer):
                  "resources.datos_resource",
                  "resources.insertdatosbulk_resource",
                  "resources.housekeeping_resource",
+                 "resources.loglevel_resource",
 
                  ]
     )
@@ -68,6 +71,7 @@ class Container(containers.DeclarativeContainer):
     config_service = providers.Factory(ConfigService, repositorio=repo, logger=logger)
     datos_service = providers.Factory(DatosService, repositorio=repo, logger=logger)
     housekeeping_service = providers.Factory(HouseKeepingService, repositorio=repo, logger=logger)
+    loglevel_service = providers.Factory(LogLevelService, logger=logger)
 
 
 

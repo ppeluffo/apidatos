@@ -15,7 +15,7 @@ class HelpResource(Resource):
         '''
         self.logger.debug("")
         
-        d_options = {
+        d_rsp = {
             'GET /apidatos/ping':'Prueba las respuesta y conexión a Pgsql',
             'POST /apidatos/usuarios':'Crea un nuevo usuario y retorna su id',
             'GET /apidatos/usuarios?user=USERID':'Devuelve los datos del usuario',
@@ -30,5 +30,5 @@ class HelpResource(Resource):
             
         }
         
-        return {'d_options': d_options} , 200
+        return d_rsp , 200
     
