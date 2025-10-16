@@ -27,7 +27,6 @@ from container import Container
 
 from utilidades.login_config import configure_logger
 
-
 def create_app(gunicorn: bool = False):
 
     app = Flask(__name__)

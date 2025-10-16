@@ -1,8 +1,7 @@
 #!/home/pablo/Spymovil/python/proyectos/APICOMMS_2025/.venv/bin/python
 
-from flask_restful import Resource, reqparse
-from flask import request
-
+from flask_restful import Resource, reqparse, request
+from utilidades.tolerant_json_load import tolerant_json_load
 from dependency_injector.wiring import inject, Provide
 from container import Container
 from servicios.config_service import ConfigService
@@ -54,10 +53,24 @@ class ConfigResource(Resource):
         args=parser.parse_args()
         unit_id = args['unit']
         #
-        d_config = request.get_json()
-        assert isinstance(d_config, dict)
+        # Safe json loads
+        try:
+            raw_body = request.data.decode("utf-8")
+            if not raw_body:
+                return {},400 
+            d_params, reparado = tolerant_json_load(raw_body)
 
-        d_rsp = self.config_service.set_configuracion_unidad(unit_id, d_config)
+        except Exception as e:
+            self.logger.error( f"{e}")
+            return {}, 400
+
+        if reparado:
+            self.logger.info(f"d_params Reparado JSON !!")    
+        self.logger.debug(f"d_params={d_params}")
+       
+        assert isinstance(d_params, dict )
+
+        d_rsp = self.config_service.set_configuracion_unidad(unit_id, d_params)
         
         status_code = d_rsp.get('status_code', 500)
         # No mando detalles de los errores en respuestas x seguridad.

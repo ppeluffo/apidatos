@@ -16,7 +16,7 @@ def set_log_level(level=None, timeout=60):
     if level not in ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]:
         raise ValueError(f"Nivel inválido: {level}")
 
-    logger = logging.getLogger('app')
+    logger = logging.getLogger('api-datos')
     logger.setLevel(getattr(logging, level))
 
     print(f"[LOGGER] Nivel revertido a {level}")
@@ -36,13 +36,13 @@ def _revert_after_timeout(timeout):
     Espera 'timeout' segundos y revierte el nivel a INFO.
     """
     time.sleep(timeout)
-    logger = logging.getLogger('app')
+    logger = logging.getLogger('api-datos')
     logger.setLevel(logging.INFO)
 
     print(f"[LOGGER] Nivel revertido automáticamente a INFO después de {timeout} s")
 
 
-def configure_logger(name: str = "app", gunicorn: bool = False) -> logging.Logger:
+def configure_logger(name: str = "api-datos", gunicorn: bool = False) -> logging.Logger:
     
     logger = logging.getLogger(name)
     

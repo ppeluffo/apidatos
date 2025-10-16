@@ -15,7 +15,7 @@ PGSQL_BD = os.environ.get('PGSQL_BD','bd_spcomms')
 PGSQL_URL = f"postgresql+psycopg2://{PGSQL_USER}:{PGSQL_PASSWD}@{PGSQL_HOST}:{PGSQL_PORT}/{PGSQL_BD}"
 
 # DEBUG->INFO->ERROR
-LOG_LEVEL = os.environ.get('LOG_LEVEL','DEBUG')
+LOG_LEVEL = os.environ.get('LOG_LEVEL','INFO')
 
 # Maxima cantidad de lineas de datos leidas por operacion
 MAX_CHUNK_SIZE = os.environ.get('MAX_CHUNK_SIZE', 10)

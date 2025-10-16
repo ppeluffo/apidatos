@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /apidatos
 COPY . .
-RUN ls -laR
+#RUN ls -laR
 RUN chmod 777 /apidatos/*
 
 # Asegúrate de que entrypoint sea ejecutable
